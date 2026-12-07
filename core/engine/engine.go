@@ -453,9 +453,12 @@ func (e *Engine) handleOffer(from string, m signal.Message) {
 		return
 	}
 	e.mu.Lock()
-	if r.session == m.Session && r.conn != nil {
+	if r.session == m.Session {
+		// The same offer comes from every relay. Answer it once only, also while
+		// the first answer is still gathering: a second answer makes a second
+		// connection, and replies then go out on the connection the peer dropped.
 		e.mu.Unlock()
-		return // duplicate from another relay
+		return
 	}
 	r.session = m.Session
 	if r.conn != nil {

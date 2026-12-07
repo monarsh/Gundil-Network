@@ -182,6 +182,9 @@ func (f *Factory) Accept(offerSDP string, cb Callbacks) (*Conn, string, error) {
 
 // SetAnswer applies the remote answer on the offering side.
 func (c *Conn) SetAnswer(sdp string) error {
+	if c.pc.SignalingState() != webrtc.SignalingStateHaveLocalOffer {
+		return nil // duplicate answer from another relay
+	}
 	return c.pc.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: sdp})
 }
 

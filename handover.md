@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.8** (file `VERSION`)
+- Version: **v0.2.9** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -64,6 +64,7 @@
 - v0.2.6 replaced the logo (owner said the old one was ugly): white mesh "G" with gold hub on a violet→cyan tile.
   Regenerate: in a temp dir run `python3 packaging/icons/gen.py` (writes gundil.svg, fg.svg, bg.svg), then `node render.js gundil fg bg`.
   fg/bg are the Android adaptive layers (fg is scaled to 0.86 to stay in the safe zone). App seed color is 0xFF4F46E5.
+- v0.2.9: fixed duplicate-offer race in `engine.handleOffer` (dedupe by session, also while gathering) and `peer.SetAnswer` ignores answers when not in have-local-offer. Symptom was connected peers with one-way traffic. Open item: logs show `relay=0`, so the freestun TURN server gives no relay candidates; symmetric NAT pairs cannot connect.
 - v0.2.8: headless Linux release. `packaging/linux/build-headless.sh <ver> <gundild> <out>` makes the tar.gz and the `gundil-headless` deb (Conflicts/Replaces `gundil`). `core/cmd/gundild/cli.go` adds CLI commands; it calls the local API (`GUNDIL_API` overrides the address). CI release now has 10 assets.
 - v0.2.7: the shown app name is "Gundil Network" on all platforms (AndroidManifest label, Windows Runner.rc). Keep internal IDs (`gundil` package, `gundil.exe`, service `Gundil`).
 - v0.2.5: owner reported Android and Debian cannot ping, and Android cannot reach the Debian subnet. Changes:

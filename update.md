@@ -2,6 +2,12 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.9 — 2026-12-07
+- Fix: Peers showed "connected" but ping failed, mostly in one direction (seen on Android and Debian).
+  - Cause: every Nostr relay delivers the same offer. A copy that came while the first answer was still being made started a second connection. The device then sent its packets on the second connection, which the other peer had dropped.
+  - Now each offer gets one answer only. A duplicate answer is ignored without an error.
+- Install this version on all devices.
+
 ## v0.2.8 — 2026-12-07
 - New: Headless Linux x86_64 release, for servers with no GUI.
   - `Gundil-Network-<ver>-linux-x86_64-headless.tar.gz`: any distro. Extract it, then run `sudo ./install.sh`. It installs to `/opt/gundil` and adds a systemd service.
