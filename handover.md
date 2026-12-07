@@ -10,7 +10,7 @@
 2. Publish every fix or change as a new version. Follow semantic versioning.
 3. Add each version to `update.md`.
 4. Update this file after each change.
-5. Commit and push every change to `main`. Tag each version (`vX.Y.Z`).
+5. Commit and push every change to `main`. Put the version in the commit message. Tag pushes are refused (HTTP 403) from this environment.
 6. Use GitHub-hosted runners for CI if needed.
 
 ## Next Steps
