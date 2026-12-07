@@ -1,7 +1,7 @@
 name: gundil
 description: Gundil Network - serverless peer-to-peer mesh VPN.
 publish_to: 'none'
-version: 0.2.3+203
+version: 0.2.4+204
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -18,3 +18,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/logo.png

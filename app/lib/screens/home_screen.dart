@@ -133,6 +133,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 NavigationRail(
                   selectedIndex: _tab,
                   labelType: NavigationRailLabelType.all,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Image.asset('assets/logo.png', width: 44, height: 44),
+                  ),
                   onDestinationSelected: (i) => setState(() => _tab = i),
                   destinations: [
                     for (final d in dests)
@@ -208,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.power_off, size: 56),
+              Image.asset('assets/logo.png', width: 96, height: 96),
               const SizedBox(height: 16),
               Text(ServiceControl.help, textAlign: TextAlign.center),
               const SizedBox(height: 24),

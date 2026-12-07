@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.3** (file `VERSION`)
+- Version: **v0.2.4** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -58,6 +58,8 @@
 - v0.2.2 fixed the Android Gradle script error (`java.util` inside `android {}`).
 - v0.2.2 CI was fully green, and the release had 8 files.
 - v0.2.3 renamed all release files to `Gundil-Network-<ver>-...` (scripts in `packaging/` and `build.yml`).
-- Check that the CI run for v0.2.3 is green, and fix build errors (Android, Windows) if any.
+- v0.2.4 added the logo. Master art: `packaging/icons/gundil.svg`. Sizes are PNGs in `packaging/icons/`, Android mipmaps (+ `mipmap-anydpi-v26` adaptive icon), `app/windows/runner/resources/app_icon.ico` (= `packaging/windows/gundil.ico`), `app/assets/logo.png`.
+  To change the logo: edit the SVG, render it to 1024 px PNG (Chromium/Playwright), then resize with Pillow.
+- Check that the CI run for v0.2.4 is green, and fix build errors (Android, Windows) if any.
 - Owner tests on real devices: Linux, Windows, Android phone, tablet, Android 7 car unit.
 - Ideas: trickle ICE for faster connects, Android foreground notification, IPv6, DNS names for peers.

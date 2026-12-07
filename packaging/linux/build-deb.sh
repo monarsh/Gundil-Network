@@ -6,14 +6,18 @@ VER="$1"; BUNDLE="$2"; DAEMON="$3"; OUT="$4"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(mktemp -d)"
 mkdir -p "$ROOT/DEBIAN" "$ROOT/opt/gundil" "$ROOT/usr/bin" "$ROOT/lib/systemd/system" \
-  "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/256x256/apps"
+  "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/scalable/apps"
 cp -r "$BUNDLE"/. "$ROOT/opt/gundil/"
 install -m 755 "$DAEMON" "$ROOT/opt/gundil/gundild"
 install -m 755 "$HERE/install-service.sh" "$ROOT/opt/gundil/install-service.sh"
 ln -s /opt/gundil/gundil "$ROOT/usr/bin/gundil"
 install -m 644 "$HERE/gundild.service" "$ROOT/lib/systemd/system/gundild.service"
 install -m 644 "$HERE/gundil.desktop" "$ROOT/usr/share/applications/gundil.desktop"
-install -m 644 "$HERE/../icons/gundil-256.png" "$ROOT/usr/share/icons/hicolor/256x256/apps/gundil.png"
+for s in 16 32 48 64 128 256; do
+  install -D -m 644 "$HERE/../icons/gundil-$s.png" "$ROOT/usr/share/icons/hicolor/${s}x${s}/apps/gundil.png"
+done
+install -D -m 644 "$HERE/../icons/gundil.png" "$ROOT/usr/share/icons/hicolor/512x512/apps/gundil.png"
+install -m 644 "$HERE/../icons/gundil.svg" "$ROOT/usr/share/icons/hicolor/scalable/apps/gundil.svg"
 cat > "$ROOT/DEBIAN/control" <<CTRL
 Package: gundil
 Version: $VER

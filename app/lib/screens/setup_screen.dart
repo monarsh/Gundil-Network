@@ -31,7 +31,9 @@ class _SetupScreenState extends State<SetupScreen> {
             child: Form(
               key: _form,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Icon(Icons.hub, size: 64),
+                Center(
+                  child: Image.asset('assets/logo.png', width: 112, height: 112),
+                ),
                 const SizedBox(height: 12),
                 Text('Gundil Network',
                     textAlign: TextAlign.center,

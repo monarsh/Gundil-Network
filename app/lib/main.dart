@@ -13,7 +13,7 @@ class GundilApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF2E7D6B);
+    const seed = Color(0xFF0D9488);
     return MaterialApp(
       title: 'Gundil Network',
       debugShowCheckedModeBanner: false,

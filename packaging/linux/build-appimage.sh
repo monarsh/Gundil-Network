@@ -11,6 +11,7 @@ install -m 755 "$DAEMON" "$APPDIR/usr/bin/gundild"
 install -m 755 "$HERE/install-service.sh" "$APPDIR/usr/bin/install-service.sh"
 install -m 644 "$HERE/gundil.desktop" "$APPDIR/gundil.desktop"
 install -m 644 "$HERE/../icons/gundil-256.png" "$APPDIR/gundil.png"
+install -m 644 "$HERE/../icons/gundil-256.png" "$APPDIR/.DirIcon"
 cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"

@@ -2,6 +2,13 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.4 — 2026-12-07
+- New: Logo and app icon. The logo shows a mesh of peers around a gold core on a navy-to-teal tile.
+  - Android: adaptive launcher icon (Android 8+) and a classic icon (Android 7 car units).
+  - Windows: new app and installer icon. Linux: icons in all common sizes plus SVG, and a window icon.
+  - The app shows the logo on the setup screen, the side bar and the service screen. The app color now matches the logo.
+- Source art: `packaging/icons/gundil.svg`.
+
 ## v0.2.3 — 2026-12-07
 - Change: All release files now start with `Gundil-Network-`. Examples: `Gundil-Network-0.2.3-x86_64.AppImage`, `Gundil-Network-0.2.3-amd64.deb`, `Gundil-Network-0.2.3-Setup.exe`, `Gundil-Network-0.2.3-android-universal.apk`.
 - The Debian package name (`gundil`) and the install paths do not change.
