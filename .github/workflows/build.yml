@@ -80,6 +80,7 @@ jobs:
         run: |
           BUNDLE=app/build/linux/x64/release/bundle
           sh packaging/linux/build-deb.sh "$VERSION" "$BUNDLE" dist-bin/gundild dist
+          sh packaging/linux/build-headless.sh "$VERSION" dist-bin/gundild dist
           curl -sSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x appimagetool
           APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=./appimagetool sh packaging/linux/build-appimage.sh "$VERSION" "$BUNDLE" dist-bin/gundild dist

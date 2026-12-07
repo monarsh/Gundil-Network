@@ -30,6 +30,13 @@ func defaultConfigPath() string {
 }
 
 func main() {
+	if len(os.Args) > 1 && cliCommands[os.Args[1]] {
+		if os.Args[1] == "version" {
+			fmt.Println(core.Version)
+			return
+		}
+		os.Exit(runCLI(os.Args[1:]))
+	}
 	cfgPath := flag.String("config", defaultConfigPath(), "config file path")
 	listen := flag.String("listen", api.DefaultAddr, "API listen address (keep it on loopback)")
 	version := flag.Bool("version", false, "print the version and exit")

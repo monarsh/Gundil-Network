@@ -16,9 +16,17 @@ Get the files from the GitHub Release for each version.
 |---|---|
 | Linux x86_64 (any distro) | `Gundil-Network-<ver>-x86_64.AppImage` |
 | Debian, Ubuntu, Linux Mint | `Gundil-Network-<ver>-amd64.deb` |
+| Headless Linux x86_64 server (no GUI, any distro) | `Gundil-Network-<ver>-linux-x86_64-headless.tar.gz` |
+| Headless Debian, Ubuntu server | `Gundil-Network-<ver>-headless-amd64.deb` |
 | Windows 10/11 x64 | `Gundil-Network-<ver>-Setup.exe` (or the portable zip) |
 | Android 7+ phone, tablet, car (universal) | `Gundil-Network-<ver>-android-universal.apk` |
 | Android, one CPU type | `...-android-arm64-v8a.apk`, `...-armeabi-v7a.apk` (older car units), `...-x86_64.apk` |
+
+## Headless Linux server
+
+1. Install: `sudo apt install ./Gundil-Network-<ver>-headless-amd64.deb`, or extract the tar.gz and run `sudo ./install.sh`.
+2. Join: `sudo gundild join <network-key> [device-name]`.
+3. Check: `gundild status`. Run `gundild help` for all commands.
 
 ## Quick start
 

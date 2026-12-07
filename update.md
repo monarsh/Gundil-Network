@@ -2,6 +2,13 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.8 — 2026-12-07
+- New: Headless Linux x86_64 release, for servers with no GUI.
+  - `Gundil-Network-<ver>-linux-x86_64-headless.tar.gz`: any distro. Extract it, then run `sudo ./install.sh`. It installs to `/opt/gundil` and adds a systemd service.
+  - `Gundil-Network-<ver>-headless-amd64.deb`: Debian and Ubuntu. Package name `gundil-headless`. It replaces the full `gundil` package.
+- New: `gundild` command-line control: `status`, `join <key> [name]`, `up`, `down`, `newkey`, `set name|key|subnets|accept-routes`, `config`, `logs [-f]`, `version`, `help`.
+- Change: The full deb now also links `/usr/bin/gundild`.
+
 ## v0.2.7 — 2026-12-07
 - Change: The app name is now "Gundil Network" everywhere.
   - Android: the launcher label was "Gundil".
