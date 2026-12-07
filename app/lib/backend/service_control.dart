@@ -7,7 +7,7 @@ class ServiceControl {
   /// Short help text for the user.
   static String get help {
     if (Platform.isWindows) {
-      return 'The Gundil service is not running. Click "Start service" and accept the Administrator prompt.';
+      return 'The Gundil Network service is not running. Click "Start service" and accept the Administrator prompt.';
     }
     return 'The gundild service is not running. Click "Start service" and enter your password. '
         'This installs and starts a systemd service.';

@@ -2,6 +2,13 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.7 — 2026-12-07
+- Change: The app name is now "Gundil Network" everywhere.
+  - Android: the launcher label was "Gundil".
+  - Windows: the file description and product name of the app were "gundil".
+  - The "service is not running" message now says "Gundil Network service".
+- The Windows service ID stays `Gundil`, so updates replace the old service.
+
 ## v0.2.6 — 2026-12-07
 - Change: New logo and app icon. A bold white "G" made of linked peer nodes, with a glowing gold hub, on a violet-to-cyan tile.
   - Updated on all platforms: Android (adaptive and classic icons), Windows (app and installer), Linux (all sizes and SVG), and inside the app.
