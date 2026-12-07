@@ -2,6 +2,19 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.0 — 2026-12-07
+- New: Go core (`core/`) for a serverless peer-to-peer mesh VPN.
+  - Peer discovery and signaling on free public Nostr relays (encrypted, ephemeral events).
+  - WebRTC (pion) connections with free public STUN and the Open Relay TURN fallback.
+  - Overlay network `100.96.0.0/16` with a stable address for each device.
+  - Peer-to-peer traffic, and routes to subnets that other peers share.
+  - Subnet router on Linux (IP forwarding and iptables MASQUERADE). You can add many subnets.
+  - Desktop daemon `gundild` with a local JSON API on `127.0.0.1:41641`. Windows service support.
+  - Android binding (gomobile, Android 7.0 / API 24 and newer).
+- New: Flutter app (`app/`) for Linux, Windows and Android. Screens: Setup, Peers, Subnets, Settings.
+- New: Packages: AppImage, `.deb` (Debian, Ubuntu, Linux Mint), Windows installer and portable zip, Android universal and per-ABI APKs.
+- New: CI on GitHub-hosted runners. It builds every package and creates the GitHub Release.
+
 ## v0.1.0 — 2026-12-07
 - Initial repository setup.
 - Added `update.md` (release notes) and `handover.md` (session handover).

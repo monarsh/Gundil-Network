@@ -1,17 +1,59 @@
 # Handover
 
 ## Current State
-- Version: **v0.1.0**
+- Version: **v0.2.0** (file `VERSION`)
 - Branch: `main`
-- Content: release notes and handover files only. No application code yet.
+- Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
 ## Working Rules (from owner)
-1. Reply in English. Use Simplified Technical English: answer first, then reason, then steps. Max 15 lines. Max 20 words per sentence. Active voice. No preamble.
-2. Publish every fix or change as a new version. Follow semantic versioning.
-3. Add each version to `update.md`.
+1. Reply in English. Use Simplified Technical English: answer first, then reason, then steps. Max 15 lines. Max 20 words per sentence. Active voice. No preamble. Do not repeat the question.
+2. Publish every fix or change as a new version. Follow semantic versioning. Change `VERSION`.
+3. Add each version to `update.md` (CI copies that section into the GitHub Release).
 4. Update this file after each change.
-5. Commit and push every change to `main`. Put the version in the commit message. Tag pushes are refused (HTTP 403) from this environment.
-6. Use GitHub-hosted runners for CI if needed.
+5. Commit and push every change to `main`. Put the version in the commit message.
+   Tag pushes are refused (HTTP 403) from the Claude environment. CI creates the tag through the GitHub Release.
+6. Use GitHub-hosted runners for CI (`.github/workflows/build.yml`).
+
+## Owner Decisions
+- Discovery: public Nostr relays. Join: one shared network key.
+- Subnet router: Linux only. Android and Windows only use subnets.
+- UI: one Flutter app for Linux, Windows and Android.
+
+## Layout
+- `core/` Go module `github.com/monarsh/gundil-network/core`
+  - `crypto/` key derivation (HKDF), XChaCha20 seal, overlay IP from pubkey.
+  - `config/` config JSON, default relays and STUN/TURN list.
+  - `signal/` Nostr client, ephemeral kind 21477, tag `t` = network ID.
+  - `peer/` pion WebRTC. Non-trickle ICE (full SDP after gathering, 15 s max).
+  - `router/` routing table and IPv4 header helpers.
+  - `engine/` main logic. Lower pubkey offers. Peers expire after 95 s. Announce every 30 s.
+  - `osnet/` Linux (`ip`, `iptables`) and Windows (Wintun, `netsh`) platform.
+  - `api/` JSON API, shared by HTTP (desktop) and `mobile.Call` (Android).
+  - `cmd/gundild/` desktop daemon, also a Windows service.
+  - `mobile/` gomobile binding. Kotlin implements `Platform.establish()`.
+- `app/` Flutter app. `lib/backend/` has the desktop (HTTP) and Android (MethodChannel) backends.
+  - Android Kotlin: `MainActivity.kt` (VPN consent, channel), `GundilVpnService.kt` (VpnService).
+- `packaging/` deb, AppImage, Inno Setup, icons.
+
+## Tests Done (v0.2.0)
+- `go test ./...` passes. `flutter test` and `flutter analyze` pass (only info notes).
+- Integration over real public Nostr relays: `go test -tags integration -run TestTwoPeers ./engine` passes.
+- Real `gundild` with a real TUN, plus the in-process echo peer (`TestEchoPeer`):
+  ping peer IP OK, ping remote subnet OK, subnet-router path OK (57/57 replies).
+- Linux Flutter build runs and shows peers (checked under Xvfb).
+- Not tested here: Android APK build (Maven Central returned 429 here) and Windows build. CI builds both.
+- Not tested: TURN fallback (UDP is blocked in the Claude container). Real devices.
+
+## Known Issues / Notes
+- gomobile needs `-ldflags=-checklinkname=0` because of `github.com/wlynxg/anet`.
+- Android APKs use the debug key unless the repo has these secrets:
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+  With the debug key, a new APK version may need an uninstall first.
+- The Open Relay TURN credentials (`openrelayproject`) can stop at any time. Users can edit the list.
+- The local API on 127.0.0.1 has no token. It requires the `X-Gundil` header and rejects browser `Origin`.
+- Flutter is pinned to 3.50.2 in CI.
 
 ## Next Steps
-- Wait for owner's first task.
+- Check that the CI run for v0.2.0 is green, and fix build errors (Android, Windows) if any.
+- Owner tests on real devices: Linux, Windows, Android phone, tablet, Android 7 car unit.
+- Ideas: trickle ICE for faster connects, Android foreground notification, IPv6, DNS names for peers.

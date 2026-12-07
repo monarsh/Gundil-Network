@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gundil Network
+Comment=Serverless peer-to-peer mesh VPN
+Exec=gundil
+Icon=gundil
+Categories=Network;
+Terminal=false
