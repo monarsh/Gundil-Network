@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../backend/backend.dart';
 import '../backend/service_control.dart';
 import '../util.dart';
+import 'logs_screen.dart';
 import 'peers_screen.dart';
 import 'settings_screen.dart';
 import 'setup_screen.dart';
@@ -113,12 +114,15 @@ class _HomeScreenState extends State<HomeScreen> {
       PeersScreen(status: st),
       SubnetsScreen(
           config: cfg, status: st, canRouteLan: b.canRouteLan, onSave: _saveConfig),
-      SettingsScreen(backend: b, config: cfg, onSave: _saveConfig),
+      SettingsScreen(
+          backend: b, config: cfg, onSave: _saveConfig, network: st['network']?.toString()),
+      LogsScreen(backend: b),
     ];
     const dests = [
       (Icons.hub_outlined, Icons.hub, 'Peers'),
       (Icons.lan_outlined, Icons.lan, 'Subnets'),
       (Icons.settings_outlined, Icons.settings, 'Settings'),
+      (Icons.article_outlined, Icons.article, 'Logs'),
     ];
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final body = Column(children: [
@@ -181,8 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: Theme.of(context).textTheme.titleLarge),
               Text(
                 running
-                    ? '${eng?['ip']}  ·  relays $relaysOk/${relays.length}  ·  v${st['version']}'
-                    : 'Disconnected  ·  v${st['version']}',
+                    ? '${eng?['ip']}  ·  relays $relaysOk/${relays.length}  ·  network ${st['network'] ?? '-'}  ·  v${st['version']}'
+                    : 'Disconnected  ·  network ${st['network'] ?? '-'}  ·  v${st['version']}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ]),

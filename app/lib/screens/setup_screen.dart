@@ -54,6 +54,11 @@ class _SetupScreenState extends State<SetupScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _key,
+                  // Keys are case-sensitive: stop the keyboard from changing them.
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.none,
                   decoration: InputDecoration(
                     labelText: 'Network key',
                     border: const OutlineInputBorder(),

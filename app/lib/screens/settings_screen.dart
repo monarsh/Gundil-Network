@@ -7,8 +7,13 @@ import '../util.dart';
 /// Device name, network key, relays and STUN/TURN servers.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen(
-      {super.key, required this.backend, required this.config, required this.onSave});
+      {super.key,
+      required this.backend,
+      required this.config,
+      required this.onSave,
+      this.network});
   final Backend backend;
+  final String? network; // fingerprint of the saved network key
   final Map<String, dynamic> config;
   final Future<void> Function(Map<String, dynamic>) onSave;
 
@@ -95,9 +100,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       TextField(
         controller: _key,
         obscureText: !_showKey,
+        // Keys are case-sensitive: stop the keyboard from changing them.
+        autocorrect: false,
+        enableSuggestions: false,
+        keyboardType: TextInputType.visiblePassword,
+        textCapitalization: TextCapitalization.none,
         decoration: InputDecoration(
           labelText: 'Network key',
-          helperText: 'All devices with this key join the same network. Keep it secret.',
+          helperText: 'All devices with this key join the same network. Keep it secret.\n'
+              'Network code: ${widget.network ?? '-'}. It must be the same on all devices.',
           border: const OutlineInputBorder(),
           suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
             IconButton(

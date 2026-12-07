@@ -2,6 +2,16 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.5 — 2026-12-07
+- Fix: Peers could fail to connect and retry forever. The offer timer now starts when the offer is sent and restarts when the answer comes. The timeout is now 45 s.
+- Fix: ICE gathering now waits at most 8 s (was 15 s), so offers and answers go out faster.
+- Fix: The Open Relay TURN server is dead. The default TURN server is now `freestun.net` (user `free`). Old configs change automatically.
+- Fix: "Use subnets from other peers" is now on by default. Old configs change once, so Android can reach the subnets behind a Linux router.
+- Fix: The network key field no longer auto-capitalizes or auto-corrects. Keys are case-sensitive.
+- New: Network code (example `A1B2-C3D4`) in the header and in Settings. All devices must show the same code.
+- New: Logs tab with copy and clear. Logs show offers, answers, candidate counts, state changes and the connection path.
+- New: Core API `GET /api/logs` and `POST /api/logs/clear`. Status has a new `network` field.
+
 ## v0.2.4 — 2026-12-07
 - New: Logo and app icon. The logo shows a mesh of peers around a gold core on a navy-to-teal tile.
   - Android: adaptive launcher icon (Android 8+) and a classic icon (Android 7 car units).

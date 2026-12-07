@@ -27,8 +27,8 @@ import (
 const (
 	announceEvery = 30 * time.Second
 	peerTimeout   = 95 * time.Second
-	offerTimeout  = 30 * time.Second
-	tunOffset     = 16 // headroom for the Linux virtio header
+	offerTimeout  = 45 * time.Second // wait this long for a connection before a new offer
+	tunOffset     = 16               // headroom for the Linux virtio header
 )
 
 // Platform creates the tunnel and changes OS routes.
@@ -311,6 +311,9 @@ func (e *Engine) callbacks(key string) peer.Callbacks {
 		OnState: func(s webrtc.PeerConnectionState) {
 			log.Printf("engine: peer %s: %s", key[:12], s)
 		},
+		OnOpen: func(path string) {
+			log.Printf("engine: peer %s: tunnel open, path %s", key[:12], path)
+		},
 	}
 }
 
@@ -339,7 +342,10 @@ func (e *Engine) startOffer(r *remote) {
 			return
 		}
 		cur.conn = conn
+		// Count the timeout from the send, not from the start of ICE gathering.
+		cur.offerAt = time.Now()
 		e.mu.Unlock()
+		log.Printf("engine: offer to %s sent (candidates: %s)", key[:12], peer.CandidateSummary(sdp))
 		m := e.announceMsg(signal.TypeOffer)
 		m.To, m.Session, m.SDP = key, sess, sdp
 		e.sig.Send(m)
@@ -366,9 +372,12 @@ func (e *Engine) onSignal(from string, m signal.Message) {
 		var conn *peer.Conn
 		if r != nil && r.session == m.Session {
 			conn = r.conn
+			// Give ICE the full timeout from the answer.
+			r.offerAt = time.Now()
 		}
 		e.mu.Unlock()
 		if conn != nil {
+			log.Printf("engine: answer from %s (candidates: %s)", from[:12], peer.CandidateSummary(m.SDP))
 			if err := conn.SetAnswer(m.SDP); err != nil {
 				log.Printf("engine: answer from %s: %v", from[:12], err)
 			}
@@ -454,6 +463,7 @@ func (e *Engine) handleOffer(from string, m signal.Message) {
 		r.conn = nil
 	}
 	e.mu.Unlock()
+	log.Printf("engine: offer from %s %s (candidates: %s)", m.Name, from[:12], peer.CandidateSummary(m.SDP))
 	go func() {
 		conn, sdp, err := e.fac.Accept(m.SDP, e.callbacks(from))
 		if err != nil {
@@ -469,6 +479,7 @@ func (e *Engine) handleOffer(from string, m signal.Message) {
 		}
 		cur.conn = conn
 		e.mu.Unlock()
+		log.Printf("engine: answer to %s sent (candidates: %s)", from[:12], peer.CandidateSummary(sdp))
 		a := e.announceMsg(signal.TypeAnswer)
 		a.To, a.Session, a.SDP = from, m.Session, sdp
 		e.sig.Send(a)

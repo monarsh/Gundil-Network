@@ -31,7 +31,12 @@ type Config struct {
 	Subnets      []string    `json:"subnets"`      // advertised local subnets (subnet router)
 	AcceptRoutes bool        `json:"acceptRoutes"` // install routes to subnets of other peers
 	WantRunning  bool        `json:"wantRunning"`
+	Schema       int         `json:"schema"` // config format version, see CurrentSchema
 }
+
+// CurrentSchema is the config format version. Load migrates older files.
+//   - 2: drop the dead openrelay TURN server, add freestun.net, accept routes by default.
+const CurrentSchema = 2
 
 // DefaultRelays are free public Nostr relays.
 var DefaultRelays = []string{
@@ -48,13 +53,9 @@ var DefaultICEServers = []ICEServer{
 	{URLs: []string{"stun:stun.cloudflare.com:3478"}},
 	{URLs: []string{"stun:stun.nextcloud.com:443"}},
 	{
-		URLs: []string{
-			"turn:openrelay.metered.ca:80",
-			"turn:openrelay.metered.ca:443",
-			"turn:openrelay.metered.ca:443?transport=tcp",
-		},
-		Username:   "openrelayproject",
-		Credential: "openrelayproject",
+		URLs:       []string{"turn:freestun.net:3478", "turn:freestun.net:3478?transport=tcp"},
+		Username:   "free",
+		Credential: "free",
 	},
 }
 
@@ -70,11 +71,15 @@ func Default() *Config {
 		Relays:     append([]string(nil), DefaultRelays...),
 		ICEServers: append([]ICEServer(nil), DefaultICEServers...),
 		Subnets:    []string{},
+		// A peer only uses shared subnets when this is true; most users expect it.
+		AcceptRoutes: true,
+		Schema:       CurrentSchema,
 	}
 }
 
 // Validate checks the config and normalizes the subnets.
 func (c *Config) Validate() error {
+	c.Schema = CurrentSchema
 	c.Name = strings.TrimSpace(c.Name)
 	if c.Name == "" {
 		return errors.New("name is empty")
@@ -177,6 +182,12 @@ func (s *Store) Load() (*Config, error) {
 	if c.Subnets == nil {
 		c.Subnets = []string{}
 	}
+	if c.Schema < CurrentSchema {
+		migrate(c)
+		if err := s.saveLocked(c); err != nil {
+			return nil, err
+		}
+	}
 	return c, nil
 }
 
@@ -200,4 +211,32 @@ func (s *Store) saveLocked(c *Config) error {
 		return err
 	}
 	return os.Rename(tmp, s.path)
+}
+
+// migrate brings an older config to CurrentSchema.
+func migrate(c *Config) {
+	if c.Schema < 2 {
+		var ice []ICEServer
+		dead := false
+		for _, srv := range c.ICEServers {
+			keep := true
+			for _, u := range srv.URLs {
+				if strings.Contains(u, "openrelay.metered.ca") {
+					keep, dead = false, true
+				}
+			}
+			if keep {
+				ice = append(ice, srv)
+			}
+		}
+		if dead {
+			ice = append(ice, DefaultICEServers[len(DefaultICEServers)-1])
+		}
+		if ice == nil {
+			ice = []ICEServer{}
+		}
+		c.ICEServers = ice
+		c.AcceptRoutes = true
+	}
+	c.Schema = CurrentSchema
 }

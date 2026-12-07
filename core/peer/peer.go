@@ -22,7 +22,10 @@ const (
 	PathRelay  = "relay-turn"
 )
 
-const maxBuffered = 1 << 20 // drop packets above 1 MiB of queued data
+const (
+	maxBuffered   = 1 << 20         // drop packets above 1 MiB of queued data
+	gatherTimeout = 8 * time.Second // most STUN answers come in 1-5 s
+)
 
 // Factory makes peer connections with one shared configuration.
 type Factory struct {
@@ -61,12 +64,14 @@ type Conn struct {
 	dc       *webrtc.DataChannel
 	onPacket func([]byte)
 	onState  func(webrtc.PeerConnectionState)
+	onOpen   func(string)
 }
 
 // Callbacks of a connection.
 type Callbacks struct {
 	OnPacket func([]byte)
 	OnState  func(webrtc.PeerConnectionState)
+	OnOpen   func(path string) // the data channel opened
 }
 
 func (f *Factory) newConn(cb Callbacks) (*Conn, error) {
@@ -74,7 +79,7 @@ func (f *Factory) newConn(cb Callbacks) (*Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Conn{pc: pc, onPacket: cb.OnPacket, onState: cb.OnState}
+	c := &Conn{pc: pc, onPacket: cb.OnPacket, onState: cb.OnState, onOpen: cb.OnOpen}
 	pc.OnConnectionStateChange(func(s webrtc.PeerConnectionState) {
 		if c.onState != nil {
 			c.onState(s)
@@ -87,6 +92,11 @@ func (c *Conn) attach(dc *webrtc.DataChannel) {
 	c.mu.Lock()
 	c.dc = dc
 	c.mu.Unlock()
+	dc.OnOpen(func() {
+		if c.onOpen != nil {
+			c.onOpen(c.Path())
+		}
+	})
 	dc.OnMessage(func(m webrtc.DataChannelMessage) {
 		if !m.IsString && c.onPacket != nil {
 			c.onPacket(m.Data)
@@ -99,8 +109,8 @@ func (c *Conn) gather() (string, error) {
 	done := webrtc.GatheringCompletePromise(c.pc)
 	select {
 	case <-done:
-	case <-time.After(15 * time.Second):
-		// Use what we have; TURN servers can be slow.
+	case <-time.After(gatherTimeout):
+		// Use what we have; a slow or dead TURN server must not hold the offer.
 	}
 	ld := c.pc.LocalDescription()
 	if ld == nil {

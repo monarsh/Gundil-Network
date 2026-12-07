@@ -4,7 +4,7 @@ Serverless peer-to-peer mesh VPN. It works like Tailscale, but it has no coordin
 
 - **Discovery:** free public Nostr relays. All signaling is encrypted with the network key.
 - **NAT traversal:** WebRTC ICE with free public STUN servers.
-- **Fallback:** free public TURN relay (Open Relay). You can add your own TURN server.
+- **Fallback:** free public TURN relay (freestun.net). You can add your own TURN server.
 - **Peers talk to peers** on overlay addresses `100.96.x.y`.
 - **Subnet router:** a Linux peer can share one or more local subnets. Other peers turn on "Use subnets from other peers".
 

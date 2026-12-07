@@ -44,6 +44,17 @@ func Derive(networkKey string) (*NetworkSecrets, error) {
 	return s, nil
 }
 
+// Fingerprint returns a short code of the network key, for people to compare keys.
+// Two peers join the same network only if their fingerprints match. It is "" for an invalid key.
+func Fingerprint(networkKey string) string {
+	s, err := Derive(networkKey)
+	if err != nil {
+		return ""
+	}
+	id := strings.ToUpper(s.ID[:8])
+	return id[:4] + "-" + id[4:]
+}
+
 // Seal encrypts plaintext and returns base64 text.
 func (s *NetworkSecrets) Seal(plain []byte) (string, error) {
 	aead, err := chacha20poly1305.NewX(s.encKey[:])

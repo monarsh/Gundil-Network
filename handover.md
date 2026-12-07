@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.4** (file `VERSION`)
+- Version: **v0.2.5** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -49,7 +49,8 @@
 - Android APKs use the debug key unless the repo has these secrets:
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
   With the debug key, a new APK version may need an uninstall first.
-- The Open Relay TURN credentials (`openrelayproject`) can stop at any time. Users can edit the list.
+- Open Relay TURN is dead (v0.2.5 removed it). Default TURN is `freestun.net` (free/free); it is not tested from here (UDP blocked). Users can edit the list.
+- Config has `schema` (now 2). `config.migrate()` updates old files on load. Add a step there for each format change.
 - The local API on 127.0.0.1 has no token. It requires the `X-Gundil` header and rejects browser `Origin`.
 - Flutter is pinned to 3.50.2 in CI.
 
@@ -60,6 +61,11 @@
 - v0.2.3 renamed all release files to `Gundil-Network-<ver>-...` (scripts in `packaging/` and `build.yml`).
 - v0.2.4 added the logo. Master art: `packaging/icons/gundil.svg`. Sizes are PNGs in `packaging/icons/`, Android mipmaps (+ `mipmap-anydpi-v26` adaptive icon), `app/windows/runner/resources/app_icon.ico` (= `packaging/windows/gundil.ico`), `app/assets/logo.png`.
   To change the logo: edit the SVG, render it to 1024 px PNG (Chromium/Playwright), then resize with Pillow.
-- Check that the CI run for v0.2.4 is green, and fix build errors (Android, Windows) if any.
+- v0.2.5: owner reported Android and Debian cannot ping, and Android cannot reach the Debian subnet. Changes:
+  offer timer starts after send and resets on answer (`engine.go`, offerTimeout 45 s); gather max 8 s (`peer.go`);
+  TURN openrelay -> freestun.net; AcceptRoutes default true + migration; key field without autocorrect;
+  network code (`crypto.Fingerprint`) in header and Settings; Logs tab (`core/logbuf`, `GET /api/logs`, `logs_screen.dart`).
+  Root cause is not confirmed. Next: ask the owner for the Logs tab text from both devices, the network codes, and the peer state/path.
+- Flutter is not installed in a fresh container. CI runs `flutter analyze` and `flutter test`.
 - Owner tests on real devices: Linux, Windows, Android phone, tablet, Android 7 car unit.
 - Ideas: trickle ICE for faster connects, Android foreground notification, IPv6, DNS names for peers.

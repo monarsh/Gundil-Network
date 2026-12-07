@@ -14,6 +14,7 @@ import (
 	"github.com/monarsh/gundil-network/core/config"
 	"github.com/monarsh/gundil-network/core/crypto"
 	"github.com/monarsh/gundil-network/core/engine"
+	"github.com/monarsh/gundil-network/core/logbuf"
 )
 
 // Service owns the config and the running engine.
@@ -30,6 +31,7 @@ type Service struct {
 
 // NewService loads the config. platform makes a new Platform for each start.
 func NewService(store *config.Store, platform func() engine.Platform) (*Service, error) {
+	logbuf.Install()
 	cfg, err := store.Load()
 	if err != nil {
 		return nil, err
@@ -42,6 +44,7 @@ type StatusResponse struct {
 	Version    string         `json:"version"`
 	Running    bool           `json:"running"`
 	Configured bool           `json:"configured"`
+	Network    string         `json:"network,omitempty"` // short fingerprint of the network key
 	Error      string         `json:"error,omitempty"`
 	Engine     *engine.Status `json:"engine,omitempty"`
 }
@@ -51,7 +54,7 @@ func (s *Service) Status() StatusResponse {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	r := StatusResponse{Version: core.Version, Running: s.eng != nil, Error: s.lastErr,
-		Configured: s.cfg.NetworkKey != ""}
+		Configured: s.cfg.NetworkKey != "", Network: crypto.Fingerprint(s.cfg.NetworkKey)}
 	if s.eng != nil {
 		st := s.eng.Status()
 		r.Engine = &st
@@ -195,6 +198,11 @@ func (s *Service) Handle(method, path string, body []byte) (int, []byte) {
 	case "POST /api/down":
 		s.Down(true)
 		return ok(s.Status())
+	case "GET /api/logs":
+		return ok(map[string]any{"lines": logbuf.Lines()})
+	case "POST /api/logs/clear":
+		logbuf.Clear()
+		return ok(map[string]any{"lines": []string{}})
 	case "GET /api/newkey":
 		return ok(map[string]string{"key": crypto.RandomKey()})
 	case "GET /api/defaults":
