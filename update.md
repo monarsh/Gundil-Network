@@ -2,6 +2,13 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.12 — 2026-12-07
+- Fix: Closing an old peer connection could take up to 2 minutes, and it locked the engine during that time.
+  - Offers and answers waited, so peers connected late or not at all. One answer arrived 75 s late.
+  - Turning the VPN off took 62 s on Android. On Linux, systemd killed the service after 10 s.
+  - Connections now close in the background.
+- Fix: Offers and answers go out about 6 s faster. After the first public address is found, the app waits 1.5 s for more, not the full 8 s.
+
 ## v0.2.11 — 2026-12-07
 - Fix (Linux): The systemd service now always restarts, after 2 s. Before, it restarted only after a crash, and systemd stopped trying after 5 quick failures.
 

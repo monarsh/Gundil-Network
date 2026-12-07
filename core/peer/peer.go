@@ -25,6 +25,9 @@ const (
 const (
 	maxBuffered   = 1 << 20         // drop packets above 1 MiB of queued data
 	gatherTimeout = 8 * time.Second // most STUN answers come in 1-5 s
+	// After the first public (srflx) candidate, wait only this long for more.
+	// A dead TURN server then does not hold every offer for the full timeout.
+	srflxGrace = 1500 * time.Millisecond
 )
 
 // Factory makes peer connections with one shared configuration.
@@ -61,7 +64,10 @@ type Conn struct {
 	pc *webrtc.PeerConnection
 
 	mu       sync.Mutex
+	closed   bool
 	dc       *webrtc.DataChannel
+	srflx    chan struct{} // closed at the first srflx candidate
+	srflxHit sync.Once
 	onPacket func([]byte)
 	onState  func(webrtc.PeerConnectionState)
 	onOpen   func(string)
@@ -79,7 +85,13 @@ func (f *Factory) newConn(cb Callbacks) (*Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Conn{pc: pc, onPacket: cb.OnPacket, onState: cb.OnState, onOpen: cb.OnOpen}
+	c := &Conn{pc: pc, onPacket: cb.OnPacket, onState: cb.OnState, onOpen: cb.OnOpen,
+		srflx: make(chan struct{})}
+	pc.OnICECandidate(func(cand *webrtc.ICECandidate) {
+		if cand != nil && cand.Typ == webrtc.ICECandidateTypeSrflx {
+			c.srflxHit.Do(func() { close(c.srflx) })
+		}
+	})
 	pc.OnConnectionStateChange(func(s webrtc.PeerConnectionState) {
 		if c.onState != nil {
 			c.onState(s)
@@ -98,7 +110,7 @@ func (c *Conn) attach(dc *webrtc.DataChannel) {
 		}
 	})
 	dc.OnMessage(func(m webrtc.DataChannelMessage) {
-		if !m.IsString && c.onPacket != nil {
+		if !m.IsString && c.onPacket != nil && !c.isClosed() {
 			c.onPacket(m.Data)
 		}
 	})
@@ -107,10 +119,18 @@ func (c *Conn) attach(dc *webrtc.DataChannel) {
 // gather waits until ICE gathering is done and returns the full SDP.
 func (c *Conn) gather() (string, error) {
 	done := webrtc.GatheringCompletePromise(c.pc)
+	timeout := time.NewTimer(gatherTimeout)
+	defer timeout.Stop()
 	select {
 	case <-done:
-	case <-time.After(gatherTimeout):
+	case <-timeout.C:
 		// Use what we have; a slow or dead TURN server must not hold the offer.
+	case <-c.srflx:
+		select {
+		case <-done:
+		case <-timeout.C:
+		case <-time.After(srflxGrace):
+		}
 	}
 	ld := c.pc.LocalDescription()
 	if ld == nil {
@@ -191,9 +211,9 @@ func (c *Conn) SetAnswer(sdp string) error {
 // Send queues one IP packet. It returns false if the packet was dropped.
 func (c *Conn) Send(pkt []byte) bool {
 	c.mu.Lock()
-	dc := c.dc
+	dc, closed := c.dc, c.closed
 	c.mu.Unlock()
-	if dc == nil || dc.ReadyState() != webrtc.DataChannelStateOpen || dc.BufferedAmount() > maxBuffered {
+	if closed || dc == nil || dc.ReadyState() != webrtc.DataChannelStateOpen || dc.BufferedAmount() > maxBuffered {
 		return false
 	}
 	return dc.Send(pkt) == nil
@@ -239,5 +259,22 @@ func (c *Conn) RTT() float64 {
 	return 0
 }
 
-// Close ends the connection.
-func (c *Conn) Close() { _ = c.pc.Close() }
+func (c *Conn) isClosed() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.closed
+}
+
+// Close ends the connection. It returns at once: pion can take a minute to
+// close (for example while a TURN allocation is still trying), and the caller
+// often holds the engine lock.
+func (c *Conn) Close() {
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	c.closed = true
+	c.mu.Unlock()
+	go func() { _ = c.pc.Close() }()
+}
