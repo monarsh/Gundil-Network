@@ -2,6 +2,11 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.10 — 2026-12-07
+- Fix (Android): The VPN now runs as a foreground service with a "Gundil Network" notification. Android is less likely to stop it in the background.
+- Change (Android): Log lines now show the date and time.
+- Change: The log now says why the engine stopped or started: "stop requested", "start requested", "settings changed, restarting", "VPN permission revoked", or "VPN service destroyed".
+
 ## v0.2.9 — 2026-12-07
 - Fix: Peers showed "connected" but ping failed, mostly in one direction (seen on Android and Debian).
   - Cause: every Nostr relay delivers the same offer. A copy that came while the first answer was still being made started a second connection. The device then sent its packets on the second connection, which the other peer had dropped.

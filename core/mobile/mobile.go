@@ -5,6 +5,7 @@ package mobile
 
 import (
 	"errors"
+	"log"
 	"net/netip"
 	"path/filepath"
 	"strings"
@@ -43,6 +44,8 @@ func Init(dataDir string) error {
 	if svc != nil {
 		return nil
 	}
+	// gomobile removes the time from log lines; the Logs tab needs it.
+	log.SetFlags(log.LstdFlags)
 	s, err := api.NewService(config.NewStore(filepath.Join(dataDir, "config.json")), func() engine.Platform {
 		mu.Lock()
 		defer mu.Unlock()
@@ -54,6 +57,9 @@ func Init(dataDir string) error {
 	svc = s
 	return nil
 }
+
+// Log writes one line to the core log (shown in the Logs tab).
+func Log(msg string) { log.Print(msg) }
 
 // SetPlatform sets the VpnService callbacks. Call it before POST /api/up.
 func SetPlatform(p Platform) {

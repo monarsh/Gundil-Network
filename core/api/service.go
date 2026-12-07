@@ -92,6 +92,7 @@ func (s *Service) SetConfig(c *config.Config) error {
 	}
 	s.mu.Unlock()
 	if running {
+		log.Printf("service: settings changed, restarting")
 		s.Down(false)
 		return s.Up()
 	}
@@ -191,11 +192,13 @@ func (s *Service) Handle(method, path string, body []byte) (int, []byte) {
 		}
 		return ok(s.Config())
 	case "POST /api/up":
+		log.Printf("service: start requested")
 		if err := s.Up(); err != nil {
 			return fail(http.StatusConflict, err)
 		}
 		return ok(s.Status())
 	case "POST /api/down":
+		log.Printf("service: stop requested")
 		s.Down(true)
 		return ok(s.Status())
 	case "GET /api/logs":
