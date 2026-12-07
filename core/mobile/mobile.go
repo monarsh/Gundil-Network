@@ -91,8 +91,7 @@ func (a *androidPlatform) establish(routes []netip.Prefix) (tun.Device, error) {
 	if fd < 0 {
 		return nil, errors.New("VPN permission denied or interface failed")
 	}
-	dev, _, err := tun.CreateUnmonitoredTUNFromFD(fd)
-	return dev, err
+	return tunFromFD(fd)
 }
 
 func (a *androidPlatform) OpenTUN(ip netip.Addr, routes []netip.Prefix) (tun.Device, error) {

@@ -2,6 +2,9 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.1 — 2026-12-07
+- Fix: CI `go vet` failed on `core/mobile`. The Android-only TUN call now lives in `tun_android.go`, with a stub for other systems.
+
 ## v0.2.0 — 2026-12-07
 - New: Go core (`core/`) for a serverless peer-to-peer mesh VPN.
   - Peer discovery and signaling on free public Nostr relays (encrypted, ephemeral events).
