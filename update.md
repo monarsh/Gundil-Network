@@ -2,6 +2,9 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.2 — 2026-12-07
+- Fix: Android build failed in CI. The release signing code in `build.gradle.kts` now loads `key.properties` outside the `android {}` block.
+
 ## v0.2.1 — 2026-12-07
 - Fix: CI `go vet` failed on `core/mobile`. The Android-only TUN call now lives in `tun_android.go`, with a stub for other systems.
 

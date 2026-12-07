@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.1** (file `VERSION`)
+- Version: **v0.2.2** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -55,6 +55,7 @@
 
 ## Next Steps
 - v0.2.1 fixed the core vet error (`core/mobile/tun_android.go` + `tun_other.go`).
-- Check that the CI run for v0.2.1 is green, and fix build errors (Android, Windows) if any.
+- v0.2.2 fixed the Android Gradle script error (`java.util` inside `android {}`).
+- Check that the CI run for v0.2.2 is green, and fix build errors (Android, Windows) if any.
 - Owner tests on real devices: Linux, Windows, Android phone, tablet, Android 7 car unit.
 - Ideas: trickle ICE for faster connects, Android foreground notification, IPv6, DNS names for peers.
