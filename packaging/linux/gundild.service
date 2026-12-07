@@ -2,11 +2,13 @@
 Description=Gundil Network peer daemon
 After=network-online.target
 Wants=network-online.target
+# Never give up restarting after repeated failures.
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=/opt/gundil/gundild
-Restart=on-failure
-RestartSec=3
+Restart=always
+RestartSec=2
 
 [Install]
 WantedBy=multi-user.target

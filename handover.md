@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.10** (file `VERSION`)
+- Version: **v0.2.11** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -64,6 +64,7 @@
 - v0.2.6 replaced the logo (owner said the old one was ugly): white mesh "G" with gold hub on a violet→cyan tile.
   Regenerate: in a temp dir run `python3 packaging/icons/gen.py` (writes gundil.svg, fg.svg, bg.svg), then `node render.js gundil fg bg`.
   fg/bg are the Android adaptive layers (fg is scaled to 0.86 to stay in the safe zone). App seed color is 0xFF4F46E5.
+- v0.2.11: `gundild.service` uses Restart=always, RestartSec=2, StartLimitIntervalSec=0. User reported frequent systemd stops on Debian; cause unknown, journal requested.
 - v0.2.10: Android VpnService is a foreground service (type specialUse, notification channel `vpn`). `mobile.Log(msg)` lets Kotlin write to the core log. `mobile.Init` restores log timestamps (gomobile strips them). The service logs start/stop reasons. Open item: Android engine stopped often in user logs; the cause is not known yet; the new log lines must show it.
 - v0.2.9: fixed duplicate-offer race in `engine.handleOffer` (dedupe by session, also while gathering) and `peer.SetAnswer` ignores answers when not in have-local-offer. Symptom was connected peers with one-way traffic. Open item: logs show `relay=0`, so the freestun TURN server gives no relay candidates; symmetric NAT pairs cannot connect.
 - v0.2.8: headless Linux release. `packaging/linux/build-headless.sh <ver> <gundild> <out>` makes the tar.gz and the `gundil-headless` deb (Conflicts/Replaces `gundil`). `core/cmd/gundild/cli.go` adds CLI commands; it calls the local API (`GUNDIL_API` overrides the address). CI release now has 10 assets.

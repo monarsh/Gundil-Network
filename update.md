@@ -2,6 +2,9 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.11 — 2026-12-07
+- Fix (Linux): The systemd service now always restarts, after 2 s. Before, it restarted only after a crash, and systemd stopped trying after 5 quick failures.
+
 ## v0.2.10 — 2026-12-07
 - Fix (Android): The VPN now runs as a foreground service with a "Gundil Network" notification. Android is less likely to stop it in the background.
 - Change (Android): Log lines now show the date and time.
