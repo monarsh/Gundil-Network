@@ -2,6 +2,10 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.3 — 2026-12-07
+- Change: All release files now start with `Gundil-Network-`. Examples: `Gundil-Network-0.2.3-x86_64.AppImage`, `Gundil-Network-0.2.3-amd64.deb`, `Gundil-Network-0.2.3-Setup.exe`, `Gundil-Network-0.2.3-android-universal.apk`.
+- The Debian package name (`gundil`) and the install paths do not change.
+
 ## v0.2.2 — 2026-12-07
 - Fix: Android build failed in CI. The release signing code in `build.gradle.kts` now loads `key.properties` outside the `android {}` block.
 

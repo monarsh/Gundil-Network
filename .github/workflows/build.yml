@@ -128,7 +128,7 @@ jobs:
           $src = Resolve-Path app\build\windows\x64\runner\Release
           & $iscc "/DAppVersion=$env:VERSION" "/DSourceDir=$src" packaging\windows\gundil.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path "$src\*" -DestinationPath "dist\Gundil-$env:VERSION-windows-x64-portable.zip"
+          Compress-Archive -Path "$src\*" -DestinationPath "dist\Gundil-Network-$env:VERSION-windows-x64-portable.zip"
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
@@ -189,10 +189,10 @@ jobs:
           ARGS="--release --build-name=$VERSION --build-number=${{ needs.version.outputs.code }} --target-platform android-arm,android-arm64,android-x64"
           flutter build apk $ARGS
           mkdir -p ../dist
-          cp build/app/outputs/flutter-apk/app-release.apk "../dist/Gundil-$VERSION-android-universal.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/Gundil-Network-$VERSION-android-universal.apk"
           flutter build apk $ARGS --split-per-abi
           for abi in armeabi-v7a arm64-v8a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "../dist/Gundil-$VERSION-android-$abi.apk"
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "../dist/Gundil-Network-$VERSION-android-$abi.apk"
           done
           ls -la ../dist
       - uses: actions/upload-artifact@v4

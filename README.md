@@ -14,10 +14,10 @@ Get the files from the GitHub Release for each version.
 
 | Platform | File |
 |---|---|
-| Linux x86_64 (any distro) | `Gundil-<ver>-x86_64.AppImage` |
-| Debian, Ubuntu, Linux Mint | `gundil_<ver>_amd64.deb` |
-| Windows 10/11 x64 | `Gundil-<ver>-Setup.exe` (or the portable zip) |
-| Android 7+ phone, tablet, car (universal) | `Gundil-<ver>-android-universal.apk` |
+| Linux x86_64 (any distro) | `Gundil-Network-<ver>-x86_64.AppImage` |
+| Debian, Ubuntu, Linux Mint | `Gundil-Network-<ver>-amd64.deb` |
+| Windows 10/11 x64 | `Gundil-Network-<ver>-Setup.exe` (or the portable zip) |
+| Android 7+ phone, tablet, car (universal) | `Gundil-Network-<ver>-android-universal.apk` |
 | Android, one CPU type | `...-android-arm64-v8a.apk`, `...-armeabi-v7a.apk` (older car units), `...-x86_64.apk` |
 
 ## Quick start

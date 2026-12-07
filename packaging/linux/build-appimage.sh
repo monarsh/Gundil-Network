@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Gundil-<version>-x86_64.AppImage.
+# Builds Gundil-Network-<version>-x86_64.AppImage.
 # Usage: build-appimage.sh <version> <flutter-bundle-dir> <gundild-binary> <out-dir>
 set -eu
 VER="$1"; BUNDLE="$2"; DAEMON="$3"; OUT="$4"
@@ -19,4 +19,4 @@ RUN
 chmod 755 "$APPDIR/AppRun"
 TOOL="${APPIMAGETOOL:-appimagetool}"
 mkdir -p "$OUT"
-ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$OUT/Gundil-${VER}-x86_64.AppImage"
+ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$OUT/Gundil-Network-${VER}-x86_64.AppImage"

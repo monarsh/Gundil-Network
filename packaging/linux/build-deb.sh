@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds gundil_<version>_amd64.deb for Debian, Ubuntu and Linux Mint.
+# Builds Gundil-Network-<version>-amd64.deb for Debian, Ubuntu and Linux Mint.
 # Usage: build-deb.sh <version> <flutter-bundle-dir> <gundild-binary> <out-dir>
 set -eu
 VER="$1"; BUNDLE="$2"; DAEMON="$3"; OUT="$4"
@@ -45,5 +45,5 @@ fi
 PRE
 chmod 755 "$ROOT/DEBIAN/postinst" "$ROOT/DEBIAN/prerm"
 mkdir -p "$OUT"
-dpkg-deb --root-owner-group --build "$ROOT" "$OUT/gundil_${VER}_amd64.deb"
+dpkg-deb --root-owner-group --build "$ROOT" "$OUT/Gundil-Network-${VER}-amd64.deb"
 rm -rf "$ROOT"
