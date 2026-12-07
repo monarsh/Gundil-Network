@@ -2,6 +2,12 @@
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## v0.2.6 — 2026-12-07
+- Change: New logo and app icon. A bold white "G" made of linked peer nodes, with a glowing gold hub, on a violet-to-cyan tile.
+  - Updated on all platforms: Android (adaptive and classic icons), Windows (app and installer), Linux (all sizes and SVG), and inside the app.
+  - The app color now matches the logo (indigo).
+- Source: `packaging/icons/gen.py` makes the SVGs, `packaging/icons/render.js` renders them to PNG.
+
 ## v0.2.5 — 2026-12-07
 - Fix: Peers could fail to connect and retry forever. The offer timer now starts when the offer is sent and restarts when the answer comes. The timeout is now 45 s.
 - Fix: ICE gathering now waits at most 8 s (was 15 s), so offers and answers go out faster.

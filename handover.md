@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.5** (file `VERSION`)
+- Version: **v0.2.6** (file `VERSION`)
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -61,6 +61,9 @@
 - v0.2.3 renamed all release files to `Gundil-Network-<ver>-...` (scripts in `packaging/` and `build.yml`).
 - v0.2.4 added the logo. Master art: `packaging/icons/gundil.svg`. Sizes are PNGs in `packaging/icons/`, Android mipmaps (+ `mipmap-anydpi-v26` adaptive icon), `app/windows/runner/resources/app_icon.ico` (= `packaging/windows/gundil.ico`), `app/assets/logo.png`.
   To change the logo: edit the SVG, render it to 1024 px PNG (Chromium/Playwright), then resize with Pillow.
+- v0.2.6 replaced the logo (owner said the old one was ugly): white mesh "G" with gold hub on a violet→cyan tile.
+  Regenerate: in a temp dir run `python3 packaging/icons/gen.py` (writes gundil.svg, fg.svg, bg.svg), then `node render.js gundil fg bg`.
+  fg/bg are the Android adaptive layers (fg is scaled to 0.86 to stay in the safe zone). App seed color is 0xFF4F46E5.
 - v0.2.5: owner reported Android and Debian cannot ping, and Android cannot reach the Debian subnet. Changes:
   offer timer starts after send and resets on answer (`engine.go`, offerTimeout 45 s); gather max 8 s (`peer.go`);
   TURN openrelay -> freestun.net; AcceptRoutes default true + migration; key field without autocorrect;
