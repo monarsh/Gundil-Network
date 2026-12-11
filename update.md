@@ -4,6 +4,10 @@ Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
 From v0.2.13, every change is a pre-release (`X.Y.Z-rc.N`). Production notes are in `releases.md`.
 
+## v0.2.13-rc.2 — 2026-12-11
+- Fix (CI): The Windows build failed because the runner no longer has `unzip`. CI now uses the Windows `tar` to extract Wintun.
+- Includes all changes of v0.2.13-rc.1. CI did not publish rc.1 because of this failure.
+
 ## v0.2.13-rc.1 — 2026-12-11
 - Change: New release process. Every change is now a tagged pre-release (`vX.Y.Z-rc.N`) on GitHub.
 - Change: Production releases sum up their pre-releases. Their notes are in `releases.md`.

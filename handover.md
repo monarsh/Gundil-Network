@@ -1,7 +1,7 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.13-rc.1** (pre-release, file `VERSION`). Last full release before the pre-release rules: v0.2.12.
+- Version: **v0.2.13-rc.2** (pre-release, file `VERSION`). Last full release before the pre-release rules: v0.2.12.
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
@@ -71,6 +71,7 @@
 - v0.2.6 replaced the logo (owner said the old one was ugly): white mesh "G" with gold hub on a violet→cyan tile.
   Regenerate: in a temp dir run `python3 packaging/icons/gen.py` (writes gundil.svg, fg.svg, bg.svg), then `node render.js gundil fg bg`.
   fg/bg are the Android adaptive layers (fg is scaled to 0.86 to stay in the safe zone). App seed color is 0xFF4F46E5.
+- v0.2.13-rc.2: Windows CI extracts Wintun with `C:\Windows\System32\tar.exe` (the runner lost `unzip`). rc.1 failed in CI and has no tag.
 - v0.2.13-rc.1: new release process (pre-releases with tags, `releases.md` for production). No app code change.
 - v0.2.12: `peer.Conn.Close` is async (pion `pc.Close` blocked up to 2 min, likely on the dead TURN allocation, while the engine held `e.mu`). `gather` returns 1.5 s after the first srflx candidate. The journal showed systemd stops were package upgrades, not crashes.
 - v0.2.11: `gundild.service` uses Restart=always, RestartSec=2, StartLimitIntervalSec=0. User reported frequent systemd stops on Debian; cause unknown, journal requested.

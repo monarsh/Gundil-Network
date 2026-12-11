@@ -1,7 +1,7 @@
 name: gundil
 description: Gundil Network - serverless peer-to-peer mesh VPN.
 publish_to: 'none'
-version: 0.2.13-rc.1+21301
+version: 0.2.13-rc.2+21302
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
