@@ -1,6 +1,14 @@
-# Release Notes
+# Release Notes (pre-releases)
 
 Versioning follows [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
+
+From v0.2.13, every change is a pre-release (`X.Y.Z-rc.N`). Production notes are in `releases.md`.
+
+## v0.2.13-rc.1 — 2026-12-11
+- Change: New release process. Every change is now a tagged pre-release (`vX.Y.Z-rc.N`) on GitHub.
+- Change: Production releases sum up their pre-releases. Their notes are in `releases.md`.
+- Change: Debian packages use `~` for pre-releases (for example `0.2.13~rc.1`), so updates install in the correct order.
+- No change to the app or the core.
 
 ## v0.2.12 — 2026-12-07
 - Fix: Closing an old peer connection could take up to 2 minutes, and it locked the engine during that time.

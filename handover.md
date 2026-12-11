@@ -1,18 +1,25 @@
 # Handover
 
 ## Current State
-- Version: **v0.2.12** (file `VERSION`)
+- Version: **v0.2.13-rc.1** (pre-release, file `VERSION`). Last full release before the pre-release rules: v0.2.12.
 - Branch: `main`
 - Product: Gundil Network, a serverless P2P mesh VPN (Tailscale-like, no server of our own).
 
-## Working Rules (from owner)
-1. Reply in English. Use Simplified Technical English: answer first, then reason, then steps. Max 15 lines. Max 20 words per sentence. Active voice. No preamble. Do not repeat the question.
-2. Publish every fix or change as a new version. Follow semantic versioning. Change `VERSION`.
-3. Add each version to `update.md` (CI copies that section into the GitHub Release).
-4. Update this file after each change.
-5. Commit and push every change to `main`. Put the version in the commit message.
-   Tag pushes are refused (HTTP 403) from the Claude environment. CI creates the tag through the GitHub Release.
-6. Use GitHub-hosted runners for CI (`.github/workflows/build.yml`).
+## Working Rules (from owner, updated 2026-12-11)
+1. Reply in English. Use Simplified Technical English: answer first, then reason, then steps. Max 15 lines. Max 20 words per sentence. Active voice. One word for one meaning. No preamble. Do not repeat the question.
+2. Follow semantic versioning.
+3. Publish every fix or change as a **pre-release**: set `VERSION` to `X.Y.Z-rc.N`. Every pre-release must have a tag.
+   - CI creates the tag `vX.Y.Z-rc.N` and a GitHub pre-release. Notes come from that version's section in `update.md`.
+   - Tag pushes are refused (HTTP 403) from the Claude environment, so CI creates the tag.
+4. Release a **production** version only when the owner asks. It concludes the earlier pre-releases.
+   - Set `VERSION` to `X.Y.Z` and add a `## vX.Y.Z` section to `releases.md` that sums up all its pre-releases. CI publishes it as the latest release.
+5. After each fix or change, update this file, then commit and push to `main`. Put the version in the commit message.
+6. CI runners: GitHub-hosted, because the repository is public. Use self-hosted runners only if it becomes private.
+
+## Versioning in CI
+- `VERSION` must match `X.Y.Z` or `X.Y.Z-rc.N`, or the `version` job fails.
+- Build number (Android versionCode) = `(MA*10000+MI*100+PA)*100 + N`. N is the rc number, or 99 for production. So rc builds sort before their production build.
+- The Debian package version uses `~` (`0.2.13~rc.1`), so dpkg sorts rc before production.
 
 ## Owner Decisions
 - Discovery: public Nostr relays. Join: one shared network key.
@@ -64,6 +71,7 @@
 - v0.2.6 replaced the logo (owner said the old one was ugly): white mesh "G" with gold hub on a violet→cyan tile.
   Regenerate: in a temp dir run `python3 packaging/icons/gen.py` (writes gundil.svg, fg.svg, bg.svg), then `node render.js gundil fg bg`.
   fg/bg are the Android adaptive layers (fg is scaled to 0.86 to stay in the safe zone). App seed color is 0xFF4F46E5.
+- v0.2.13-rc.1: new release process (pre-releases with tags, `releases.md` for production). No app code change.
 - v0.2.12: `peer.Conn.Close` is async (pion `pc.Close` blocked up to 2 min, likely on the dead TURN allocation, while the engine held `e.mu`). `gather` returns 1.5 s after the first srflx candidate. The journal showed systemd stops were package upgrades, not crashes.
 - v0.2.11: `gundild.service` uses Restart=always, RestartSec=2, StartLimitIntervalSec=0. User reported frequent systemd stops on Debian; cause unknown, journal requested.
 - v0.2.10: Android VpnService is a foreground service (type specialUse, notification channel `vpn`). `mobile.Log(msg)` lets Kotlin write to the core log. `mobile.Init` restores log timestamps (gomobile strips them). The service logs start/stop reasons. Open item: Android engine stopped often in user logs; the cause is not known yet; the new log lines must show it.

@@ -22,7 +22,7 @@ install -D -m 644 "$HERE/../icons/gundil.png" "$ROOT/usr/share/icons/hicolor/512
 install -m 644 "$HERE/../icons/gundil.svg" "$ROOT/usr/share/icons/hicolor/scalable/apps/gundil.svg"
 cat > "$ROOT/DEBIAN/control" <<CTRL
 Package: gundil
-Version: $VER
+Version: $(echo "$VER" | tr - '~')
 Section: net
 Priority: optional
 Architecture: amd64

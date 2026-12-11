@@ -68,7 +68,7 @@ ln -s /opt/gundil/gundild "$ROOT/usr/bin/gundild"
 install -m 644 "$HERE/gundild.service" "$ROOT/lib/systemd/system/gundild.service"
 cat > "$ROOT/DEBIAN/control" <<CTRL
 Package: gundil-headless
-Version: $VER
+Version: $(echo "$VER" | tr - '~')
 Section: net
 Priority: optional
 Architecture: amd64

@@ -18,14 +18,22 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       code: ${{ steps.v.outputs.code }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
       - id: v
         run: |
           V=$(tr -d ' \n' < VERSION)
-          IFS=. read MA MI PA <<< "$V"
+          # X.Y.Z is a production release. X.Y.Z-rc.N is a pre-release.
+          if ! [[ "$V" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-rc\.([0-9]+))?$ ]]; then
+            echo "VERSION must be X.Y.Z or X.Y.Z-rc.N, got $V"; exit 1
+          fi
+          MA=${BASH_REMATCH[1]} MI=${BASH_REMATCH[2]} PA=${BASH_REMATCH[3]} RC=${BASH_REMATCH[5]}
+          # Build number: rc.N sorts before the production build of the same version.
+          if [ -n "$RC" ]; then PRE=true; N=$RC; else PRE=false; N=99; fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "code=$((MA*10000 + MI*100 + PA))" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          echo "code=$(( (MA*10000 + MI*100 + PA) * 100 + N ))" >> "$GITHUB_OUTPUT"
 
   core:
     runs-on: ubuntu-latest
@@ -207,6 +215,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -216,10 +225,14 @@ jobs:
           merge-multiple: true
       - name: Create or update GitHub Release
         run: |
-          awk -v v="## v$VERSION" '$0 ~ "^"v {p=1; next} /^## v/ {p=0} p' update.md > notes.md
+          # Pre-release notes come from update.md, production notes from releases.md.
+          if [ "$PRERELEASE" = true ]; then SRC=update.md; FLAG=--prerelease; else SRC=releases.md; FLAG=--latest; fi
+          awk -v v="## v$VERSION" '($0 == v || index($0, v " ") == 1) {p=1; next} /^## v/ {p=0} p' "$SRC" > notes.md
           [ -s notes.md ] || echo "Release v$VERSION" > notes.md
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release upload "v$VERSION" dist/* --clobber
+            gh release edit "v$VERSION" --notes-file notes.md
           else
-            gh release create "v$VERSION" dist/* --title "Gundil Network v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"
+            # gh creates the tag v$VERSION on this commit.
+            gh release create "v$VERSION" dist/* $FLAG --title "Gundil Network v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"
           fi
